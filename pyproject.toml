@@ -2,7 +2,7 @@
 name = "arena_planners_pi05"
 version = "0.0.0"
 description = "pi0.5 base (openpi) planner adapter for arena_planners bridge."
-requires-python = ">=3.10"
+requires-python = "==3.12.*"
 dependencies = [
     "arena_planners",
     "numpy",
