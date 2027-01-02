@@ -12,13 +12,25 @@ chunk:
 depends:
   global_plan: false
 
+setup:
+  - name: server
+    run: server/venv.sh
+    inputs: [server/pyproject.toml, server/uv.lock]
+    venv: true
+    disk_gb: 15
+  - name: checkpoint
+    run: server/convert.sh
+    inputs: [weights.yaml]
+    disk_gb: 9
+    memory_gb: 33
+
 config:
-  checkpoint: model/pi05_base_pytorch
+  checkpoint: setup/checkpoint
   embodiment: trossen_mobile
   device: auto
   flow_steps: 10
   compile_mode: ""
-  server_python: server/.venv/bin/python
+  server_python: setup/server/bin/python
   tokenizer: model/paligemma_tokenizer.model
   openpi_data: model/openpi-data
   port: 0

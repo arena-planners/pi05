@@ -14,7 +14,7 @@ are copied into that venv's transformers as openpi's README prescribes.
 - `planner.py`'s `to_wire`, `from_wire` and `PolicyClient` reimplement openpi-client's `msgpack_numpy.py` and
   `websocket_client_policy.py` wire format, so the planner venv needs neither openpi-client (numpy<2) nor
   msgpack-numpy's format, which `arena_planners` patches into msgpack process-wide.
-- `server/setup.sh` runs `examples/convert_jax_model_to_pytorch.py` from the same commit.
+- `server/convert.sh` runs `examples/convert_jax_model_to_pytorch.py` from the same commit.
 
 ## Weights
 

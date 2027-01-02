@@ -8,7 +8,6 @@ navigation fine-tune of pi0.5 exists, so this is the base model as released.
 
 ```sh
 arena feature planners add pi05
-planners/pi05/server/setup.sh
 arena launch sim:=gazebo robot:=jackal[camera=vln_navid] robot.planner:=pi05
 ```
 
@@ -49,10 +48,14 @@ cannot share the planner venv. `server/` is a uv project for that venv, `server/
 it with openpi's websocket server on `127.0.0.1`. The planner spawns it at init, waits for its metadata frame, talks
 openpi's msgpack wire format to it, and stops it at exit.
 
-`server/setup.sh` (idempotent) syncs that venv (torch from the cu128 index, which carries Blackwell `sm_120` kernels),
-applies openpi's `transformers_replace` patches into the venv's own copy of transformers (`UV_LINK_MODE=copy`, so the
-uv cache stays clean), and converts the JAX checkpoint to PyTorch with openpi's
-`examples/convert_jax_model_to_pytorch.py` at the pinned commit, copying the norm-stat assets the converter misses.
+`arena feature planners add pi05` runs the two `setup` steps of `planner.yaml`. `server/venv.sh` syncs that venv to
+`setup/server` (torch from the cu128 index, which carries Blackwell `sm_120` kernels) and applies openpi's
+`transformers_replace` patches to the venv's own copy of transformers, which leaves the uv cache it hardlinks from
+clean. `server/convert.sh` converts the JAX checkpoint to PyTorch at `setup/checkpoint` with openpi's
+`examples/convert_jax_model_to_pytorch.py` at the pinned commit, and copies the norm-stat assets the converter misses.
+
+The conversion peaks at 30 GB of memory (free swap counts). Weights, converted copy and the uv cache the venv shares its
+files with take 31 GB of disk.
 
 ## Config
 
@@ -60,12 +63,12 @@ Set in `planner.yaml > config`, override per launch with `robot.mobile.config.<k
 
 | Key | Default | Effect |
 |---|---|---|
-| `checkpoint` | `model/pi05_base_pytorch` | Checkpoint dir. A dir with `model.safetensors` loads in PyTorch (JAX pinned to CPU), `model/pi05_base` loads the original JAX checkpoint. |
+| `checkpoint` | `setup/checkpoint` | Checkpoint dir. A dir with `model.safetensors` loads in PyTorch (JAX pinned to CPU), `model/pi05_base` loads the original JAX checkpoint. |
 | `embodiment` | `trossen_mobile` | Norm stats and state: `trossen_mobile` (Mobile ALOHA) or `arx_mobile`, both with the base at dims 14 and 15. |
 | `device` | `auto` | PyTorch device, `auto` picks CUDA when available. |
 | `flow_steps` | `10` | Flow-matching integration steps. |
 | `compile_mode` | empty | `torch.compile` mode for `sample_actions` (openpi's default is `max-autotune`), empty compiles nothing. |
-| `server_python` | `server/.venv/bin/python` | Interpreter of the server venv. |
+| `server_python` | `setup/server/bin/python` | Interpreter of the server venv. |
 | `tokenizer` | `model/paligemma_tokenizer.model` | PaliGemma tokenizer, copied into `openpi_data` so the server never downloads it. |
 | `openpi_data` | `model/openpi-data` | `OPENPI_DATA_HOME` of the server. |
 | `port` | `0` | Server port on 127.0.0.1, 0 picks a free one. |

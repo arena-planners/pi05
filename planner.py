@@ -20,7 +20,7 @@ from websockets.sync.client import connect
 _DIR = pathlib.Path(__file__).parent
 _MANIFEST = load_manifest(_DIR / "planner.yaml")
 _SERVER = _DIR / "server" / "serve.py"
-_FETCH_HINT = "run `arena feature planners add pi05`, then `server/setup.sh` in the planner dir"
+_FETCH_HINT = "run `arena feature planners add pi05`"
 _HOST_PYTHON_ENV = frozenset({"PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"})
 
 MODEL_DT = 0.02
@@ -194,8 +194,8 @@ def _resolve(value: str) -> pathlib.Path:
 def server_paths(config: dict) -> dict[str, pathlib.Path]:
     """Checkpoint, server interpreter and tokenizer named by `config`, raising if one is missing."""
     paths = {
-        "checkpoint": _resolve(str(config.get("checkpoint", "model/pi05_base_pytorch"))),
-        "server_python": _resolve(str(config.get("server_python", "server/.venv/bin/python"))),
+        "checkpoint": _resolve(str(config.get("checkpoint", "setup/checkpoint"))),
+        "server_python": _resolve(str(config.get("server_python", "setup/server/bin/python"))),
         "tokenizer": _resolve(str(config.get("tokenizer", "model/paligemma_tokenizer.model"))),
     }
     for what, path in paths.items():
